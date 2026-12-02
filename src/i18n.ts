@@ -185,7 +185,6 @@ export function translateDom(root: HTMLElement, language: "es" | "en"): void {
     const current = textNode.nodeValue || "";
     if (!current.trim()) continue;
     const previousTranslation = translatedText.get(textNode);
-    if (previousTranslation === current) continue;
     if (!originalText.has(textNode) || (previousTranslation !== undefined && previousTranslation !== current)) {
       originalText.set(textNode, current);
     }
