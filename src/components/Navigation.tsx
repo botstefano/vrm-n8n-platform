@@ -9,7 +9,10 @@ import {
   Activity,
   History,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Sun,
+  Moon,
+  Languages
 } from 'lucide-react';
 
 export type NavTab =
@@ -32,6 +35,10 @@ interface NavigationProps {
   onQuickRun: () => void;
   userEmail: string;
   onSignOut: () => void;
+  theme: 'light' | 'dark';
+  language: 'es' | 'en';
+  onToggleTheme: () => void;
+  onToggleLanguage: () => void;
 }
 
 export const Navigation: React.FC<NavigationProps> = ({
@@ -43,7 +50,11 @@ export const Navigation: React.FC<NavigationProps> = ({
   canWrite,
   onQuickRun,
   userEmail,
-  onSignOut
+  onSignOut,
+  theme,
+  language,
+  onToggleTheme,
+  onToggleLanguage
 }) => {
   const tabs: { id: NavTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: 'dashboard', label: 'Resumen Ejecutivo', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -78,7 +89,14 @@ export const Navigation: React.FC<NavigationProps> = ({
           </div>
 
           {/* Quick Actions & Role Switcher */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onToggleLanguage} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800" title={language === 'es' ? 'Switch to English' : 'Cambiar a español'}>
+              <Languages className="h-3.5 w-3.5" /><span>{language === 'es' ? 'EN' : 'ES'}</span>
+            </button>
+            <button type="button" onClick={onToggleTheme} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800" title={theme === 'dark' ? 'Fondo claro' : 'Fondo oscuro'}>
+              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
+            </button>
             {/* Quick Run All Workflows */}
             {canWrite && <button
               onClick={onQuickRun}

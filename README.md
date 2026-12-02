@@ -65,3 +65,20 @@ La guía de configuración completa está en [SUPABASE_RENDER_SETUP.md](./SUPABA
 No incluyas claves secretas, contraseñas de PostgreSQL ni tokens privados en GitHub o en variables `VITE_*`. La Secret key de Supabase debe permanecer solo en el entorno del backend.
 
 El portal público de proveedores valida enlaces HMAC firmados con expiración y un solo uso; el proveedor responde sin iniciar sesión en el panel administrativo. Las ejecuciones manuales WF-01 a WF-10 se correlacionan mediante un `request_id` y reportan su resultado final al backend mediante un callback autenticado con un secreto compartido; el panel actualiza el historial mientras haya ejecuciones en curso. Si un workflow termina abruptamente antes del callback, revisa WF-00 y los registros de n8n. La integración de servicios externos depende de las credenciales reales configuradas en Render, Supabase y n8n. Los escaneos TLS y la resolución DNS se ejecutan en el backend para evitar módulos Node.js no disponibles en n8n Cloud. La deduplicación de alertas se centraliza en PostgreSQL y no requiere Redis.
+
+## Complementos para la práctica de laboratorio
+
+- **Interfaz React:** incorpora selector de idioma español/inglés y tema claro/oscuro.
+- **Asistente por voz y escritura:** componente React con reconocimiento y síntesis de voz del navegador; consulta el motor Python cuando está disponible.
+- **Bitácora de uso:** además de las operaciones de negocio, se registran cambios de módulo y consultas al asistente en `audit_log`.
+- **Motor Python:** FastAPI en `python_engine/`, con endpoints para cálculo de scorecard y respuestas de ayuda. El motor replica la fórmula de scorecard existente y funciona como servicio complementario; la API Express continúa gestionando autenticación, permisos y persistencia.
+- **Interfaz del motor:** Streamlit en `streamlit_app/`, que consume la API FastAPI y permite ejecutar cálculos de scorecard.
+- **Base de datos:** PostgreSQL administrado por Supabase sigue siendo la fuente de verdad; las claves y credenciales se configuran únicamente como variables privadas de los servicios.
+
+### Servicios de despliegue
+
+El Blueprint `render.yaml` define los servicios existentes (frontend y API Express) y añade dos servicios Python gratuitos:
+1. `vrm-python-engine`: FastAPI, documentación interactiva en `/docs` y estado en `/health`.
+2. `vrm-streamlit-engine`: interfaz Streamlit para el motor.
+
+Para conectar el asistente React con FastAPI, configura `VITE_PYTHON_ENGINE_URL` en el servicio estático y vuelve a desplegar el frontend. Las instancias gratuitas de Render pueden suspenderse por inactividad, por lo que la primera petición tras una pausa puede tardar más.

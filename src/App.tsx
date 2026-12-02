@@ -16,7 +16,9 @@ import { HealthView } from './components/HealthView';
 import { AuditView } from './components/AuditView';
 import { LoginView } from './components/LoginView';
 import { AssessmentPortalView } from './components/AssessmentPortalView';
-import { setApiAccessToken, isApiConfigured } from './services/api';
+import { apiRequest, setApiAccessToken, isApiConfigured } from './services/api';
+import { translateDom } from './i18n';
+import { ChatAssistant } from './components/ChatAssistant';
 import { isSupabaseConfigured, supabase } from './services/supabase';
 import { CheckCircle2, AlertOctagon, Loader2 } from 'lucide-react';
 
@@ -34,6 +36,8 @@ export function App() {
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => localStorage.getItem('vrm-theme') === 'light' ? 'light' : 'dark');
+  const [language, setLanguage] = useState<'es' | 'en'>(() => localStorage.getItem('vrm-language') === 'en' ? 'en' : 'es');
   const [activeRole, setActiveRole] = useState<string>('sin rol');
   const [selectedVendorId, setSelectedVendorId] = useState<string | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
@@ -75,6 +79,36 @@ export function App() {
     setToastMessage({ title, desc, type });
     window.setTimeout(() => setToastMessage(null), 5000);
   };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem('vrm-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    const root = document.getElementById('root');
+    if (!root) return;
+    translateDom(root, language);
+    const observer = new MutationObserver(() => translateDom(root, language));
+    observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
+    localStorage.setItem('vrm-language', language);
+    return () => observer.disconnect();
+  }, [language]);
+
+  useEffect(() => {
+    if (!session?.access_token || !currentUser) return;
+    void apiRequest('/api/audit', {
+      method: 'POST',
+      body: {
+        action: 'navigate_module',
+        entity: 'system',
+        entity_id: currentTab,
+        details: { module: currentTab, language, theme, path: window.location.pathname }
+      }
+    }).catch(() => undefined);
+  }, [session?.access_token, currentUser?.id, currentTab, language, theme]);
 
   useEffect(() => {
     let mounted = true;
@@ -245,6 +279,10 @@ export function App() {
         onQuickRun={handleQuickRun}
         userEmail={currentUser?.email || session.user.email || ''}
         onSignOut={handleSignOut}
+        theme={theme}
+        language={language}
+        onToggleTheme={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')}
+        onToggleLanguage={() => setLanguage((value) => value === 'es' ? 'en' : 'es')}
       />
 
       {toastMessage && (
@@ -315,6 +353,8 @@ export function App() {
           canCleanup={isAdmin}
         />}
       </main>
+
+      <ChatAssistant language={language} />
 
       <footer className="border-t border-slate-900 bg-slate-950 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">

@@ -53,3 +53,26 @@ services:
         sync: false
       - key: N8N_MANUAL_WEBHOOK_BASE_URL
         sync: false
+
+  # Python analytical engine (separate from the existing Express/Supabase API).
+  - type: web
+    name: vrm-python-engine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r python_engine/requirements.txt
+    startCommand: uvicorn python_engine.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: VRM_ALLOWED_ORIGINS
+        value: https://vrm-automation-platform.onrender.com
+
+  # Streamlit interface for the Python risk engine.
+  - type: web
+    name: vrm-streamlit-engine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r streamlit_app/requirements.txt
+    startCommand: streamlit run streamlit_app/app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    envVars:
+      - key: VRM_ENGINE_API_URL
+        value: https://vrm-python-engine.onrender.com
