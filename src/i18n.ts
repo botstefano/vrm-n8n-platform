@@ -8,6 +8,7 @@ const phrases: Record<string, string> = {
   "Salud de Jobs": "Job Health",
   "Auditoría & Limpieza": "Audit & Cleanup",
   "Ejecutar Escaneos": "Run Scans",
+  "Motor Python": "Python Engine",
   "Cerrar sesión": "Sign out",
   "Automatización Continua de Riesgo de Proveedores": "Continuous Third-Party Risk Management",
   "Pistas de Auditoría & Motor de Limpieza (WF-10)": "Audit Trail & Cleanup Engine (WF-10)",
