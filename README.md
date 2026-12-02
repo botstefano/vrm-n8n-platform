@@ -79,6 +79,8 @@ El portal público de proveedores valida enlaces HMAC firmados con expiración y
 
 El Blueprint `render.yaml` define los servicios existentes (frontend y API Express) y añade dos servicios Python gratuitos:
 1. `vrm-python-engine`: FastAPI, documentación interactiva en `/docs` y estado en `/health`.
-2. `vrm-streamlit-engine`: interfaz Streamlit para el motor.
+2. `vrm-streamlit-engine`: interfaz Streamlit para el motor (`https://vrm-streamlit-engine.onrender.com`).
+
+La API FastAPI está disponible en `https://vrm-python-engine.onrender.com` y su documentación OpenAPI en `/docs`.
 
 Para conectar el asistente React con FastAPI, configura `VITE_PYTHON_ENGINE_URL` en el servicio estático y vuelve a desplegar el frontend. Las instancias gratuitas de Render pueden suspenderse por inactividad, por lo que la primera petición tras una pausa puede tardar más.
