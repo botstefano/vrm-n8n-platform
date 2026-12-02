@@ -32,7 +32,6 @@ const phrases: Record<string, string> = {
   "No se pudo cargar VRM": "Could not load VRM",
   "Error al guardar cambios": "Error saving changes",
   "Rol:": "Role:",
-  "Ejecutar Escaneos": "Run Scans",
   "Ver proveedores": "View vendors",
   "Ver hallazgos": "View findings",
   "Guardar": "Save",
