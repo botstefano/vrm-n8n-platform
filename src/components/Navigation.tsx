@@ -12,7 +12,8 @@ import {
   Sparkles,
   Sun,
   Moon,
-  Languages
+  Languages,
+  ExternalLink
 } from 'lucide-react';
 
 export type NavTab =
@@ -97,6 +98,9 @@ export const Navigation: React.FC<NavigationProps> = ({
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
               <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
             </button>
+            <a href="https://vrm-streamlit-engine.onrender.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-700/60 px-2.5 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-950/40" title={language === 'es' ? 'Abrir motor Python en Streamlit' : 'Open Python engine in Streamlit'}>
+              <ExternalLink className="h-3.5 w-3.5" /><span>{language === 'es' ? 'Motor Python' : 'Python Engine'}</span>
+            </a>
             {/* Quick Run All Workflows */}
             {canWrite && <button
               onClick={onQuickRun}
